@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Barangay Bond Computation</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+        background: #f6f6f6;
+    }
+    table {
+        border-collapse: collapse;
+        width: 100%;
+        max-width: 600px;
+        margin: auto;
+        background: #fff;
+    }
+    th, td {
+        border: 1px solid #000;
+        padding: 6px 8px;
+        text-align: right;
+    }
+    th {
+        background: #ddd;
+        text-align: center;
+    }
+    td:first-child {
+        text-align: left;
+    }
+    input[type="number"] {
+        width: 100%;
+        text-align: right;
+        padding: 4px;
+    }
+    h2 {
+        text-align: center;
+    }
+    .totals {
+        font-weight: bold;
+        background: #eee;
+    }
+    .hidden {
+        visibility: hidden;
+    }
+    button {
+        display: block;
+        margin: 15px auto;
+        padding: 10px 20px;
+        font-size: 16px;
+        font-weight: bold;
+        border: none;
+        border-radius: 5px;
+        background: #2a73d9;
+        color: white;
+        cursor: pointer;
+    }
+    button:hover {
+        background: #1a5bbb;
+    }
+</style>
+</head>
+<body>
+
+<h2>FOR BARANGAY CHAIRMAN & BARANGAY TREASURER</h2>
+
+<table>
+    <tr>
+        <td>ANNUAL BUDGET</td>
+        <td><input type="number" id="annualBudget" placeholder="Enter amount"></td>
+    </tr>
+    <tr>
+        <td>PROPERTY PLANT & EQUIPMENT</td>
+        <td><input type="number" id="ppe" placeholder="Enter amount"></td>
+    </tr>
+</table>
+
+<button onclick="computeBond()">Calculate</button>
+
+<br>
+
+<table id="resultTable" class="hidden">
+    <tr>
+        <th>MAXIMUM ACCOUNTABILITY</th>
+        <th>AMOUNT OF BOND</th>
+        <th>BOND PREMIUM</th>
+    </tr>
+    <tr>
+        <td id="maxAccount"></td>
+        <td id="bondChairman"></td>
+        <td id="premiumChairman"></td>
+    </tr>
+    <tr>
+        <td id="ppeValue"></td>
+        <td id="bondPPE"></td>
+        <td id="premiumPPE"></td>
+    </tr>
+    <tr class="totals">
+        <td id="totalAccount"></td>
+        <td id="totalChairmanBond"></td>
+        <td id="totalChairmanPremium"></td>
+    </tr>
+</table>
+
+<br>
+
+<table>
+    <tr>
+        <td>FOR BARANGAY TREASURER</td>
+        <td id="bondTreasurer">10,000.00</td>
+        <td id="premiumTreasurer">150.00</td>
+    </tr>
+</table>
+
+<br>
+
+<table id="totalsTable" class="hidden">
+    <tr class="totals">
+        <td>TOTAL AMOUNT OF BOND</td>
+        <td id="totalBond"></td>
+        <td></td>
+    </tr>
+    <tr class="totals">
+        <td>TOTAL BOND PREMIUM</td>
+        <td id="totalPremium"></td>
+        <td></td>
+    </tr>
+</table>
+
+<script>
+function computeBond() {
+    const annualBudget = parseFloat(document.getElementById('annualBudget').value);
+    const ppe = parseFloat(document.getElementById('ppe').value);
+    const resultTable = document.getElementById('resultTable');
+    const totalsTable = document.getElementById('totalsTable');
+
+    // Validate input
+    if (isNaN(annualBudget) || annualBudget <= 0 || isNaN(ppe) || ppe <= 0) {
+        alert("⚠️ Please enter valid amounts for both Annual Budget and PPE before calculating.");
+        resultTable.classList.add('hidden');
+        totalsTable.classList.add('hidden');
+        return;
+    }
+
+    resultTable.classList.remove('hidden');
+    totalsTable.classList.remove('hidden');
+
+    // 1️⃣ Maximum Accountability
+    const maxAccount = (annualBudget * 0.9) / 12;
+
+    // 2️⃣ Chairman Bond based on ranges
+    let bondChairman = 0;
+    const ranges = [
+        [12000,9000],[15000,11250],[18000,13500],[21000,16750],[25000,18900],
+        [30000,22500],[35000,26250],[40000,30000],[50000,37500],[60000,45000],
+        [80000,60000],[100000,75000],[250000,100000],[500000,225000],
+        [750000,350250],[1000000,500000],[2500000,750000],[5000000,1500000],
+        [25000000,3500000],[75000000,4000000],[100000000,5000000],
+        [500000000,8000000],[1000000000,11000000]
+    ];
+    for (const [limit, bond] of ranges) {
+        if (maxAccount <= limit) { bondChairman = bond; break; }
+    }
+
+    // 3️⃣ PPE Bond
+    const bondPPE = Math.round((ppe * 0.3) / 100) * 100;
+
+    // 4️⃣ Premiums
+    const premiumChairman = bondChairman * 0.015;
+    const premiumPPE = bondPPE * 0.015;
+    const bondTreasurer = 10000;
+    const premiumTreasurer = 150;
+
+    // 5️⃣ Totals
+    const totalAccount = maxAccount + ppe;
+    const totalChairmanBond = bondChairman + bondPPE;
+    const totalChairmanPremium = premiumChairman + premiumPPE;
+    const totalBond = totalChairmanBond + bondTreasurer;
+    const totalPremium = totalChairmanPremium + premiumTreasurer;
+
+    // Format
+    const fmt = n => n.toLocaleString('en-PH', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+    // Display
+    document.getElementById('maxAccount').innerText = fmt(maxAccount);
+    document.getElementById('bondChairman').innerText = fmt(bondChairman);
+    document.getElementById('premiumChairman').innerText = fmt(premiumChairman);
+    document.getElementById('ppeValue').innerText = fmt(ppe);
+    document.getElementById('bondPPE').innerText = fmt(bondPPE);
+    document.getElementById('premiumPPE').innerText = fmt(premiumPPE);
+    document.getElementById('totalAccount').innerText = fmt(totalAccount);
+    document.getElementById('totalChairmanBond').innerText = fmt(totalChairmanBond);
+    document.getElementById('totalChairmanPremium').innerText = fmt(totalChairmanPremium);
+    document.getElementById('totalBond').innerText = fmt(totalBond);
+    document.getElementById('totalPremium').innerText = fmt(totalPremium);
+}
+</script>
+
+</body>
+</html>
